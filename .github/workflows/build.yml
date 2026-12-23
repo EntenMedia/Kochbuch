@@ -63,3 +63,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v1.0.$GITHUB_RUN_NUMBER" Kochbuch.apk --title "Kochbuch 1.0.$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA"
+      - name: Testbilder ins Protokoll schreiben
+        run: |
+          for f in testbilder/*.png; do
+            echo "BILD $f"
+            base64 -w 1000 "$f" | sed 's/^/B64 /'
+          done
