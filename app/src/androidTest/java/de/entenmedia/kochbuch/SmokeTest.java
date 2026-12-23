@@ -58,7 +58,7 @@ public class SmokeTest {
         new Canvas(picture).drawColor(Color.rgb(190, 130, 70));
         File source = new File(context.getCacheDir(), "bild.png");
         save(picture, source);
-        book.recipes.get(0).photo = store.addPhoto(Uri.fromFile(source));
+        book.recipes.get(0).photo = store.addPhoto(context.getContentResolver(), Uri.fromFile(source));
         store.save();
 
         File pdf = new File(context.getFilesDir(), "test.pdf");

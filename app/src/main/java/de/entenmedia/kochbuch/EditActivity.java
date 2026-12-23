@@ -89,7 +89,7 @@ public class EditActivity extends Activity {
         });
         form.addView(removePhoto);
         showPhoto = new Switch(this);
-        showPhoto.setText("Foto anzeigen");
+        showPhoto.setText(R.string.show_photo);
         showPhoto.setChecked(recipe.showPhoto);
         form.addView(showPhoto);
 
@@ -202,14 +202,27 @@ public class EditActivity extends Activity {
         if (request != PICK_PHOTO || result != RESULT_OK || data == null) return;
         Uri uri = data.getData();
         if (uri == null) return;
-        try {
-            recipe.photo = store.addPhoto(uri);
-            recipe.showPhoto = true;
-            showPhoto.setChecked(true);
-            keep();
-            showPhotoState();
-        } catch (IOException | SecurityException e) {
-            Toast.makeText(this, "Foto konnte nicht geladen werden.", Toast.LENGTH_LONG).show();
+        // Decoding a large photo takes a moment, so it must not block the screen.
+        new Thread(() -> {
+            try {
+                String name = store.addPhoto(getContentResolver(), uri);
+                runOnUiThread(() -> usePhoto(name));
+            } catch (IOException | SecurityException e) {
+                runOnUiThread(() -> Toast.makeText(getApplicationContext(),
+                        "Foto konnte nicht geladen werden.", Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+    private void usePhoto(String name) {
+        recipe.photo = name;
+        recipe.showPhoto = true;
+        if (isDestroyed()) {
+            store.save();
+            return;
         }
+        showPhoto.setChecked(true);
+        keep();
+        showPhotoState();
     }
 }

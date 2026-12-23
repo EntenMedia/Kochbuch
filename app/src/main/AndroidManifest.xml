@@ -4,6 +4,7 @@
         <package android:name="com.google.android.apps.bard" />
     </queries>
     <application
+        android:name=".KochbuchApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

@@ -1,5 +1,6 @@
 package de.entenmedia.kochbuch;
 
+import android.content.ContentResolver;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -27,20 +28,18 @@ import java.util.zip.ZipOutputStream;
 
 /** All books, saved as JSON plus a photo folder in the app's private storage. */
 public final class Store {
-    private static Store instance;
-
     private final Context context;
     private final File photos;
     private final AtomicFile file;
     public final List<Book> books = new ArrayList<>();
     public int current = 0;
 
-    public static synchronized Store get(Context c) {
-        if (instance == null) instance = new Store(c.getApplicationContext());
-        return instance;
+    /** One shared instance, owned by the application object. */
+    public static Store get(Context c) {
+        return ((KochbuchApp) c.getApplicationContext()).store();
     }
 
-    private Store(Context c) {
+    Store(Context c) {
         context = c;
         photos = new File(c.getFilesDir(), "photos");
         file = new AtomicFile(new File(c.getFilesDir(), "data.json"));
@@ -79,9 +78,9 @@ public final class Store {
     }
 
     /** Copies a picked image, scaled down and upright. Returns the new file name. */
-    public String addPhoto(Uri uri) throws IOException {
+    public String addPhoto(ContentResolver resolver, Uri uri) throws IOException {
         Bitmap bitmap = ImageDecoder.decodeBitmap(
-                ImageDecoder.createSource(context.getContentResolver(), uri), (decoder, info, source) -> {
+                ImageDecoder.createSource(resolver, uri), (decoder, info, source) -> {
                     int max = Math.max(info.getSize().getWidth(), info.getSize().getHeight());
                     if (max > 1600) decoder.setTargetSampleSize((max + 1599) / 1600);
                     decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);

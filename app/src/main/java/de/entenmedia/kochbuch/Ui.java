@@ -26,6 +26,7 @@ public final class Ui {
     }
 
     /** Shows the view below the status bar and above navigation bar and keyboard. */
+    @SuppressWarnings("deprecation")
     public static void setContent(Activity a, View content) {
         FrameLayout root = new FrameLayout(a);
         root.addView(content);
@@ -38,7 +39,8 @@ public final class Ui {
             return insets;
         });
         if (Build.VERSION.SDK_INT >= 30) {
-            if (Build.VERSION.SDK_INT < 35) edgeToEdge(a);
+            // From Android 15 on this is the default.
+            if (Build.VERSION.SDK_INT < 35) a.getWindow().setDecorFitsSystemWindows(false);
             a.getWindow().getDecorView().post(() -> {
                 android.view.WindowInsetsController c = a.getWindow().getInsetsController();
                 if (c != null) {
@@ -49,13 +51,6 @@ public final class Ui {
             });
         }
         a.setContentView(root);
-    }
-
-    /** From Android 15 on this is the default. */
-    @SuppressWarnings("deprecation")
-    @android.annotation.TargetApi(30)
-    private static void edgeToEdge(Activity a) {
-        a.getWindow().setDecorFitsSystemWindows(false);
     }
 
     public static LinearLayout column(Context c) {

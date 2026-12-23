@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.9.4'
@@ -43,7 +43,7 @@ jobs:
         env:
           KOCHBUCH_KEYSTORE_PASSWORD: ${{ secrets.KOCHBUCH_KEYSTORE_PASSWORD }}
         with:
-          api-level: 35
+          api-level: 36
           arch: x86_64
           profile: pixel_6
           script: sh test-on-device.sh

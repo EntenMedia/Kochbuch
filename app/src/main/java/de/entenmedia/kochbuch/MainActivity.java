@@ -600,7 +600,9 @@ public class MainActivity extends Activity {
                         : android.R.drawable.checkbox_off_background));
             }
             box.setChecked(on);
-            box.setText((row.recipe.needsCheck ? "⚠ " : "") + row.recipe.displayTitle());
+            String mark = row.recipe.needsCheck ? "⚠ " : "";
+            String label = mark + row.recipe.displayTitle();
+            box.setText(label);
             return box;
         }
     }
