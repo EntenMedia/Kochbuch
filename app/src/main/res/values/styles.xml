@@ -1,0 +1,10 @@
+<resources>
+    <color name="wine">#8A2846</color>
+    <color name="paper">#FFFFFF</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/wine</item>
+        <item name="android:colorAccent">@color/wine</item>
+        <item name="android:colorPrimaryDark">@color/wine</item>
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+</resources>

@@ -1,0 +1,44 @@
+name: APK bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
+          cache-provider: basic
+      - name: Signaturschlüssel bereitstellen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KOCHBUCH_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kochbuch.jks"
+            echo "KOCHBUCH_KEYSTORE=$RUNNER_TEMP/kochbuch.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Testen, prüfen, bauen
+        env:
+          KOCHBUCH_KEYSTORE_PASSWORD: ${{ secrets.KOCHBUCH_KEYSTORE_PASSWORD }}
+        run: gradle testDebugUnitTest lintDebug assembleDebug --warning-mode all
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Kochbuch.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Kochbuch-APK
+          path: Kochbuch.apk
+      - name: Release mit APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.0.$GITHUB_RUN_NUMBER" Kochbuch.apk --title "Kochbuch 1.0.$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA"

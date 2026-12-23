@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'de.entenmedia.kochbuch'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'de.entenmedia.kochbuch'
+        minSdk 28
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+    // Stable signing key so that updates install over the old version.
+    def keystorePath = System.getenv('KOCHBUCH_KEYSTORE')
+    if (keystorePath) {
+        signingConfigs {
+            debug {
+                storeFile file(keystorePath)
+                storePassword System.getenv('KOCHBUCH_KEYSTORE_PASSWORD')
+                keyAlias 'kochbuch'
+                keyPassword System.getenv('KOCHBUCH_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError true
+        disable 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable', 'OldTargetApi'
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
