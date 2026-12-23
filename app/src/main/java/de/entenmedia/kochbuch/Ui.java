@@ -38,7 +38,7 @@ public final class Ui {
             return insets;
         });
         if (Build.VERSION.SDK_INT >= 30) {
-            a.getWindow().setDecorFitsSystemWindows(false);
+            if (Build.VERSION.SDK_INT < 35) edgeToEdge(a);
             a.getWindow().getDecorView().post(() -> {
                 android.view.WindowInsetsController c = a.getWindow().getInsetsController();
                 if (c != null) {
@@ -49,6 +49,13 @@ public final class Ui {
             });
         }
         a.setContentView(root);
+    }
+
+    /** From Android 15 on this is the default. */
+    @SuppressWarnings("deprecation")
+    @android.annotation.TargetApi(30)
+    private static void edgeToEdge(Activity a) {
+        a.getWindow().setDecorFitsSystemWindows(false);
     }
 
     public static LinearLayout column(Context c) {

@@ -7,6 +7,7 @@ import android.content.ClipboardManager;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -436,7 +437,7 @@ public class MainActivity extends Activity {
         String action = intent.getAction();
         List<Uri> uris = new ArrayList<>();
         if (Intent.ACTION_SEND.equals(action)) {
-            Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            Uri uri = stream(intent);
             if (uri != null) {
                 uris.add(uri);
             } else {
@@ -445,10 +446,22 @@ public class MainActivity extends Activity {
                 return;
             }
         } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
-            ArrayList<Uri> list = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            List<Uri> list = streams(intent);
             if (list != null) uris.addAll(list);
         }
         if (!uris.isEmpty()) importFiles(uris);
+    }
+
+    @SuppressWarnings("deprecation") // The typed variant only exists from Android 13.
+    private static Uri stream(Intent intent) {
+        if (Build.VERSION.SDK_INT >= 33) return intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
+        return intent.getParcelableExtra(Intent.EXTRA_STREAM);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static List<Uri> streams(Intent intent) {
+        if (Build.VERSION.SDK_INT >= 33) return intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri.class);
+        return intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
     }
 
     private void importFiles(List<Uri> uris) {
